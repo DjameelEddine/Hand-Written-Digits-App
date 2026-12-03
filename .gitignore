@@ -1,0 +1,7 @@
+backend/.venv/
+__pycache__/
+*.pyc
+backend/data/*.db
+backend/data/*.db-*
+backend/dataset/images/**/*.png
+backend/dataset/metadata.jsonl
