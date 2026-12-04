@@ -8,8 +8,8 @@ if [[ ! -d .venv ]]; then
   .venv/bin/pip install -r requirements.txt
 fi
 
-if [[ ! -f models/CNN.pkl ]]; then
-  .venv/bin/python train_demo_model.py
+if [[ ! -f models/CNN.keras ]]; then
+  echo "No model at backend/models/CNN.keras. Drawings will be saved and flagged."
 fi
 
 exec .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000

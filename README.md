@@ -4,7 +4,7 @@ A small web app for collecting handwritten digits. Each person draws 0 through 9
 
 ```
 frontend/     Vue drawing page (HTML, CSS, JavaScript)
-backend/      FastAPI service, CNN.pkl, saved images, DA totals
+backend/      FastAPI service, CNN.keras, saved images, DA totals
 ```
 
 The page and the API are started together, from one address, so the same link works on a laptop and on a phone.
@@ -17,7 +17,7 @@ From the project folder:
 ./run.sh
 ```
 
-The first run creates `backend/.venv`, installs the Python packages, and trains a demo checker if `backend/models/CNN.pkl` is not there yet. Then open:
+The first run creates `backend/.venv` and installs the Python packages (including TensorFlow/Keras). Then open:
 
 ```text
 http://127.0.0.1:8000
@@ -50,41 +50,10 @@ A drawing that is almost empty is refused and does not add 1 DA.
 
 ## Your own CNN
 
-`backend/models/CNN.pkl` is loaded with joblib. It needs:
+`backend/models/CNN.keras` is loaded with `tensorflow.keras.models.load_model`. It is a 10-class CNN whose input is a single 28×28 grayscale image and whose output is a 10-way softmax.
 
-- `predict(X)` returning the digit
-- `predict_proba(X)` optional, used for the confidence check
-
-`X` has shape `(n, 784)`: a 28×28 grayscale image, row by row, white digit on black, pixels from 0 to 1. The server crops the ink and resizes it before calling the model.
+The server crops the ink from the drawing, centers it, resizes it to 28×28, scales pixels to 0–1, and reshapes to `(1, 28, 28, 1)` before prediction.
 
 A drawing is flagged when the predicted digit is not the requested one, or when the top probability is below 0.5 (`CONFIDENCE_THRESHOLD` in `backend/checker.py`).
-
-The included file is only a demo network (printed digits, simple strokes, and scikit-learn’s small handwritten set). Freehand strokes can still be flagged until you replace it. To rebuild the demo:
-
-```bash
-cd backend
-.venv/bin/python train_demo_model.py --force
-```
-
-Example wrapper if your network is not already scikit-learn compatible:
-
-```python
-import joblib
-import numpy as np
-
-class CNNWrapper:
-    def __init__(self, network):
-        self.network = network
-
-    def predict(self, samples):
-        probabilities = self.predict_proba(samples)
-        return probabilities.argmax(axis=1)
-
-    def predict_proba(self, samples):
-        batch = samples.reshape(-1, 1, 28, 28)
-        return np.asarray(self.network.probabilities(batch))
-
-joblib.dump(CNNWrapper(trained_network), "models/CNN.pkl")
-```
 
 Restart the server after replacing the file.

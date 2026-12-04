@@ -1,15 +1,11 @@
-"""Load CNN.pkl and decide whether a drawing matches the requested digit.
+"""Load CNN.keras and decide whether a drawing matches the requested digit.
 
-The pickle can be any object with a scikit-learn style interface:
+The model is a Keras CNN saved as a .keras file. Its input is a single
+28×28 grayscale image, so the flat (784,) vector is reshaped to
+(1, 28, 28, 1) before prediction. The output is a 10-way softmax.
 
-    predict(X) -> labels
-    predict_proba(X) -> probabilities   (optional)
-
-X is a float array of shape (n, 784): a 28×28 image, row by row,
-white strokes on a black background, pixels scaled to 0–1.
-
-Drop your trained file at backend/models/CNN.pkl. Until then, the
-demo file produced by train_demo_model.py keeps the app usable.
+Drop your trained file at backend/models/CNN.keras. If the Keras backend
+is missing or the file cannot be read, drawings are saved and flagged.
 """
 
 import io
@@ -17,14 +13,13 @@ import logging
 import os
 from pathlib import Path
 
-import joblib
 import numpy as np
 from PIL import Image
 
 logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent
-MODEL_PATH = Path(os.environ.get("MODEL_PATH", ROOT / "models" / "CNN.pkl"))
+MODEL_PATH = Path(os.environ.get("MODEL_PATH", ROOT / "models" / "CNN.keras"))
 
 IMAGE_SIZE = 28
 MIN_INK_PIXELS = 800
@@ -45,7 +40,7 @@ class InvalidImage(Exception):
 
 
 def load_model():
-    """Load the checker once. A missing file does not stop the app."""
+    """Load the checker once. A missing file or backend does not stop the app."""
     global _model, _load_error
     if not MODEL_PATH.exists():
         _model = None
@@ -53,10 +48,9 @@ def load_model():
         logger.warning("No model at %s. Drawings will be saved and flagged.", MODEL_PATH)
         return
     try:
-        loaded = joblib.load(MODEL_PATH)
-        if isinstance(loaded, dict) and "model" in loaded:
-            loaded = loaded["model"]
-        _model = loaded
+        from tensorflow import keras
+
+        _model = keras.models.load_model(MODEL_PATH, compile=False)
         _load_error = None
         logger.info("Loaded digit checker from %s", MODEL_PATH)
     except Exception:
@@ -119,12 +113,11 @@ def inspect(raw: bytes, label: int) -> dict:
             "flag_reason": reason,
         }
 
-    sample = vector.reshape(1, -1)
+    sample = vector.reshape(1, IMAGE_SIZE, IMAGE_SIZE, 1)
     try:
-        predicted = int(_model.predict(sample)[0])
-        confidence = None
-        if hasattr(_model, "predict_proba"):
-            confidence = float(np.max(_model.predict_proba(sample)[0]))
+        probabilities = np.asarray(_model.predict(sample, verbose=0))[0]
+        predicted = int(np.argmax(probabilities))
+        confidence = float(np.max(probabilities))
     except Exception:
         logger.exception("Digit checker failed")
         return {

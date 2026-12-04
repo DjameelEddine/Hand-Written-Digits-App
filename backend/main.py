@@ -13,7 +13,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -91,6 +91,27 @@ async def add_digit(body: DigitRequest, request: Request):
 @app.get("/api/health")
 def health():
     return {"ok": True, "model_loaded": checker.model_loaded()}
+
+
+@app.get("/api/export")
+def export_dataset(all: int = 0):
+    """Download the collected images as a zip.
+
+    Each image is included at most once: a repeated download only returns
+    the drawings added since the last export. Add ?all=1 for a full copy.
+    """
+    data = store.export_archive(include_all=bool(all))
+    return Response(
+        content=data,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="digits-dataset.zip"'},
+    )
+
+
+@app.get("/api/stats")
+def dataset_stats():
+    """Image count and total size (R2 when configured, else local disk)."""
+    return store.stats()
 
 
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
