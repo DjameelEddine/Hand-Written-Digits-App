@@ -1,6 +1,6 @@
 # Digits
 
-A small web app for collecting handwritten digits. Each person draws 0 through 9, a checker model reviews the stroke, and every saved digit adds 1 DA toward a shared goal of 5 000 DA.
+A small web app for collecting handwritten digits. Each person draws 0 through 9, a checker model reviews the stroke, and every saved digit adds 1 DA toward a shared goal of 10 000 DA.
 
 ```
 frontend/     Vue drawing page (HTML, CSS, JavaScript)
@@ -41,7 +41,7 @@ cd backend
 
 A drawing that is almost empty is refused and does not add 1 DA.
 
-## The 5 000 DA goal
+## The 10 000 DA goal
 
 - Each saved digit adds 1 DA, including flagged ones.
 - One browser can add at most 100 DA. After that, further digits are saved and the shared total stays put.

@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("DATA_DIR", ROOT / "data"))
 DATASET_DIR = Path(os.environ.get("DATASET_DIR", ROOT / "dataset"))
 
-GOAL_DA = 5000
+GOAL_DA = 10000
 USER_CAP_DA = 100
 
 _LOCK = threading.Lock()
@@ -139,7 +139,7 @@ def save_digit(contributor: str, label: int, raw: bytes, verdict: dict) -> dict:
             total_row = conn.execute("SELECT da FROM totals WHERE id = 1").fetchone()
             global_before = int(total_row["da"]) if total_row else 0
             # Award 1 DA only while the user is under their cap and the shared
-            # goal has not yet reached 5 000 DA. Digits are still saved either way.
+            # goal has not yet reached 10 000 DA. Digits are still saved either way.
             awarded = 1 if (current < USER_CAP_DA and global_before < GOAL_DA) else 0
             conn.execute(
                 """

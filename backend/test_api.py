@@ -146,7 +146,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(first.json()["user_da"], 1)
         self.assertEqual(second.json()["user_da"], 1)
         self.assertEqual(second.json()["global_da"], before + 2)
-        self.assertEqual(second.json()["goal"], 5000)
+        self.assertEqual(second.json()["goal"], 10000)
 
 
 if __name__ == "__main__":

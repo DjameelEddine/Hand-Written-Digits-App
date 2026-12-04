@@ -16,7 +16,6 @@ _ACCESS_KEY = os.environ.get("S3_ACCESS_KEY_ID")
 _SECRET_KEY = os.environ.get("S3_SECRET_ACCESS_KEY")
 _REGION = os.environ.get("S3_REGION", "auto")
 _PATH_STYLE = os.environ.get("S3_FORCE_PATH_STYLE", "").lower() in ("1", "true", "yes")
-
 _lock = threading.Lock()
 _client = None
 
