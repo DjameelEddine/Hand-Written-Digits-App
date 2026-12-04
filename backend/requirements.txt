@@ -1,4 +1,6 @@
 fastapi>=0.115
+# 1.46.0 broke FastAPI's telemetry middleware (get_logger positional args).
+opentelemetry-api<1.46
 uvicorn>=0.32
 pillow>=10
 numpy>=2
