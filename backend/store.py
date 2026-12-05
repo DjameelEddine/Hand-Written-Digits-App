@@ -35,6 +35,11 @@ _LOCK = threading.Lock()
 _DB_PATH = DATA_DIR / "contributions.db"
 _EXPORTED_PATH = DATA_DIR / "exported.json"
 
+# Keys under which the shared database and the export marker are mirrored to
+# object storage, so the totals and export history survive free-tier restarts.
+_STATE_DB_KEY = "state/contributions.db"
+_STATE_EXPORTED_KEY = "state/exported.json"
+
 UUID_RE = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
     re.IGNORECASE,
@@ -54,6 +59,7 @@ def init():
     images = DATASET_DIR / "images"
     for digit in range(10):
         (images / str(digit)).mkdir(parents=True, exist_ok=True)
+    _restore_state()
     with _connect() as conn:
         conn.executescript(
             """
@@ -69,6 +75,35 @@ def init():
             INSERT OR IGNORE INTO totals (id, da) VALUES (1, 0);
             """
         )
+    _persist_state()
+
+
+def _restore_state():
+    """Restore the shared DB and export marker from object storage.
+
+    Only used when the local files are missing, which is the case on a
+    free-tier host whose disk was wiped between deploys.
+    """
+    if not storage.enabled():
+        return
+    if not _DB_PATH.exists() and storage.exists(_STATE_DB_KEY):
+        data = storage.get(_STATE_DB_KEY)
+        if data:
+            _DB_PATH.write_bytes(data)
+    if not _EXPORTED_PATH.exists() and storage.exists(_STATE_EXPORTED_KEY):
+        data = storage.get(_STATE_EXPORTED_KEY)
+        if data:
+            _EXPORTED_PATH.write_bytes(data)
+
+
+def _persist_state():
+    """Mirror the shared DB and export marker to object storage."""
+    if not storage.enabled():
+        return
+    if _DB_PATH.exists():
+        storage.put(_STATE_DB_KEY, _DB_PATH.read_bytes())
+    if _EXPORTED_PATH.exists():
+        storage.put(_STATE_EXPORTED_KEY, _EXPORTED_PATH.read_bytes())
 
 
 def _connect():
@@ -157,6 +192,9 @@ def save_digit(contributor: str, label: int, raw: bytes, verdict: dict) -> dict:
             global_da = min(GOAL_DA, global_before + awarded)
             conn.commit()
 
+        # Mirror the updated totals so they survive a restart / redeploy.
+        _persist_state()
+
     return {
         "id": sample_id,
         "label": label,
@@ -229,6 +267,8 @@ def export_archive(include_all: bool = False) -> bytes:
 def _store_exported(names: set[str]) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     _EXPORTED_PATH.write_text(json.dumps(sorted(names)), encoding="utf-8")
+    if storage.enabled():
+        storage.put(_STATE_EXPORTED_KEY, _EXPORTED_PATH.read_bytes())
 
 
 def _export_from_storage(include_all: bool) -> bytes:

@@ -11,6 +11,8 @@ import threading
 logger = logging.getLogger(__name__)
 
 _ENDPOINT = os.environ.get("S3_ENDPOINT")
+if _ENDPOINT and not _ENDPOINT.startswith(("http://", "https://")):
+    _ENDPOINT = "https://" + _ENDPOINT
 _BUCKET = os.environ.get("S3_BUCKET")
 _ACCESS_KEY = os.environ.get("S3_ACCESS_KEY_ID")
 _SECRET_KEY = os.environ.get("S3_SECRET_ACCESS_KEY")
@@ -96,3 +98,14 @@ def get(key: str) -> bytes | None:
     except Exception:
         logger.exception("R2 download failed for %s", key)
         return None
+
+
+def exists(key: str) -> bool:
+    client = _get_client()
+    if client is None:
+        return False
+    try:
+        client.head_object(Bucket=_BUCKET, Key=key)
+        return True
+    except Exception:
+        return False
