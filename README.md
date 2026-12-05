@@ -47,5 +47,5 @@ A drawing that is almost empty is refused and does not add 1 DA.
 
 ## Staying awake on Render
 
-Render free web services sleep after 15 minutes without traffic, so the first visit afterwards waits about a minute. `.github/workflows/keep-alive.yml` pings `/api/health` every 10 minutes to keep it warm. Set the deployed URL in that file (the `SITE_URL` value), keep the workflow on the default branch, and nothing else is needed. Note that GitHub pauses scheduled workflows after 60 days with no repo activity.
+Render free web services sleep after 15 minutes without traffic, so the first visit afterwards waits about a minute. To keep the app warm, use a free uptime/cron service (e.g. cron-job.org or UptimeRobot) to HTTP-GET `https://<your-app>/api/health` every 10 minutes. `/api/health` returns a small body and does not touch the database.
 
