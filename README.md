@@ -44,3 +44,8 @@ A drawing that is almost empty is refused and does not add 1 DA.
 - One browser can add at most 100 DA. After that, further digits are saved and the shared total stays put.
 - The browser is remembered in local storage, so several phones on the same Wi-Fi each have their own 100 DA cap.
 - Totals are kept in `backend/data/contributions.db`.
+
+## Staying awake on Render
+
+Render free web services sleep after 15 minutes without traffic, so the first visit afterwards waits about a minute. `.github/workflows/keep-alive.yml` pings `/api/health` every 10 minutes to keep it warm. Set the deployed URL in that file (the `SITE_URL` value), keep the workflow on the default branch, and nothing else is needed. Note that GitHub pauses scheduled workflows after 60 days with no repo activity.
+
