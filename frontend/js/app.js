@@ -44,8 +44,8 @@ const MESSAGES = {
     intro2: "Draw on the black pad, then press Next. Press Clear if you want to redo the stroke.",
     intro3: "Each saved digit adds 1 DA, Each user can add up to 100 DA.",
     intro4: "The total amount (10 000 DA) will be sent by the team members to support Gaza.",
+    intro5: "The collected data will be used for academic purposes.",
     understand: "I understand",
-    banner: "The checker model is not loaded. Digits will be saved.",
     sharedGoal: "Shared goal",
     yourContribution: "Your contribution",
     currency: "DA",
@@ -70,8 +70,8 @@ const MESSAGES = {
     intro2: "Dessinez sur le fond noir, puis appuyez sur Suivant. Appuyez sur Effacer pour refaire le tracé.",
     intro3: "Chaque chiffre enregistré ajoute 1 DA, Chaque utilisateur peut ajouter jusqu'à 100 DA.",
     intro4: "La somme totale (10 000 DA) sera envoyée par les membres de l'équipe pour soutenir Gaza.",
+    intro5: "Les données collectées seront utilisées à des fins académiques.",
     understand: "J'ai compris",
-    banner: "Le modèle de vérification n'est pas chargé. Les chiffres seront enregistrés.",
     sharedGoal: "Objectif commun",
     yourContribution: "Votre contribution",
     capNote: "Vos 100 DA sont atteints. Les nouveaux chiffres sont quand même enregistrés.",
@@ -95,8 +95,8 @@ const MESSAGES = {
     intro2: "ارسم على اللوحة السوداء، ثم اضغط «التالي». اضغط «مسح» لإعادة الرسم.",
     intro3: "كل رقم محفوظ يضيف 1 دج. يمكن لكل مستخدم إضافة ما يصل إلى 100 دج.",
     intro4: "سيُرسل المبلغ الإجمالي (10 000 دج) من طرف أعضاء الفريق لدعم غزة.",
+    intro5: "ستُستخدم البيانات التي تم جمعها لأغراض أكاديمية.",
     understand: "فهمت",
-    banner: "لم يتم تحميل نموذج التحقق. سيتم حفظ الأرقام.",
     sharedGoal: "الهدف المشترك",
     yourContribution: "مساهمتك",
     currency: "دج",
@@ -141,7 +141,6 @@ createApp({
       userDa: 0,
       goal: 10000,
       userCap: 100,
-      modelLoaded: true,
       canvas: null,
       ctx: null,
       drawing: false,
@@ -215,7 +214,6 @@ createApp({
       this.userDa = body.user_da
       this.goal = body.goal
       this.userCap = body.user_cap
-      this.modelLoaded = body.model_loaded
     },
     prepareCanvas() {
       const canvas = this.$refs.pad
@@ -324,8 +322,7 @@ createApp({
           this.status = { kind: "error", text: this.t.errorSave }
           return
         }
-        /* The checker verdict stays on the server: the drawing is saved and
-           flagged there, and nothing about it is shown here. */
+        /* The drawing is saved on the server; nothing about it is shown here. */
         this.status = null
         this.applyProgress(payload)
         this.flashAward(payload.da_awarded === 1)

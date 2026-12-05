@@ -32,14 +32,13 @@
           <li>{{ t.intro2 }}</li>
           <li>{{ t.intro3 }}</li>
           <li>{{ t.intro4 }}</li>
+          <li>{{ t.intro5 }}</li>
         </ul>
         <button id="understand" type="button" class="primary" @click="showIntro = false">{{ t.understand }}</button>
       </div>
     </div>
 
     <main class="page" :inert="showIntro ? '' : null">
-
-      <p v-if="modelLoaded === false" class="banner">{{ t.banner }}</p>
 
       <section class="progress-row" aria-label="Progress">
         <div class="bar-block">

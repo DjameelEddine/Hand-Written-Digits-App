@@ -18,8 +18,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-import checker
 import store
+import validation
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -29,7 +29,6 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     store.init()
-    checker.load_model()
     yield
 
 
@@ -58,39 +57,37 @@ def _decode_image(payload: str) -> bytes:
     encoded = payload.strip()
     if encoded.startswith("data:"):
         if "," not in encoded:
-            raise checker.InvalidImage()
+            raise validation.InvalidImage()
         encoded = encoded.split(",", 1)[1]
     try:
         raw = base64.b64decode(encoded, validate=True)
     except Exception as exc:
-        raise checker.InvalidImage() from exc
+        raise validation.InvalidImage() from exc
     if not raw or len(raw) > 3_000_000:
-        raise checker.InvalidImage()
+        raise validation.InvalidImage()
     return raw
 
 
 @app.get("/api/progress")
 def read_progress(request: Request):
-    body = store.progress(_contributor(request))
-    body["model_loaded"] = checker.model_loaded()
-    return body
+    return store.progress(_contributor(request))
 
 
 @app.post("/api/digits")
 async def add_digit(body: DigitRequest, request: Request):
     try:
         raw = _decode_image(body.image)
-        verdict = await asyncio.to_thread(checker.inspect, raw, body.label)
-    except checker.EmptyDrawing:
+        await asyncio.to_thread(validation.validate, raw)
+    except validation.EmptyDrawing:
         raise HTTPException(status_code=400, detail="Draw the digit before continuing.")
-    except checker.InvalidImage:
+    except validation.InvalidImage:
         raise HTTPException(status_code=400, detail="The drawing could not be read.")
-    return store.save_digit(_contributor(request), body.label, raw, verdict)
+    return store.save_digit(_contributor(request), body.label, raw)
 
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "model_loaded": checker.model_loaded()}
+    return {"ok": True}
 
 
 @app.get("/api/export")

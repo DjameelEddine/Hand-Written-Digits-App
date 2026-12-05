@@ -1,8 +1,6 @@
 """Save drawings and the shared DA totals.
 
-Images live in dataset/images/<digit>/. A file whose name starts with
-flagged_ was not accepted by the checker. The same fact is stored on
-every line of dataset/metadata.jsonl.
+Images live in dataset/images/<digit>/.
 
 The 100 DA cap is per browser id (header X-Contributor-Id). When that
 header is missing, the cap falls back to a hash of the client IP.
@@ -126,7 +124,7 @@ def progress(contributor: str) -> dict:
     }
 
 
-def save_digit(contributor: str, label: int, raw: bytes, verdict: dict) -> dict:
+def save_digit(contributor: str, label: int, raw: bytes) -> dict:
     """Write the PNG and metadata, then award 1 DA when the user is under the cap."""
     image = Image.open(io.BytesIO(raw))
     image.load()
@@ -134,8 +132,7 @@ def save_digit(contributor: str, label: int, raw: bytes, verdict: dict) -> dict:
     image.thumbnail((1024, 1024))
 
     sample_id = uuid.uuid4().hex
-    flagged = bool(verdict["flagged"])
-    filename = f"{'flagged_' if flagged else ''}{sample_id}.png"
+    filename = f"{sample_id}.png"
     relative = Path("images") / str(label) / filename
     destination = DATASET_DIR / relative
 
@@ -147,10 +144,6 @@ def save_digit(contributor: str, label: int, raw: bytes, verdict: dict) -> dict:
         "id": sample_id,
         "file": relative.as_posix(),
         "label": label,
-        "predicted": verdict["predicted"],
-        "confidence": verdict["confidence"],
-        "flagged": flagged,
-        "flag_reason": verdict["flag_reason"],
         "contributor": contributor,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -198,10 +191,6 @@ def save_digit(contributor: str, label: int, raw: bytes, verdict: dict) -> dict:
     return {
         "id": sample_id,
         "label": label,
-        "predicted": verdict["predicted"],
-        "confidence": verdict["confidence"],
-        "flagged": flagged,
-        "flag_reason": verdict["flag_reason"],
         "da_awarded": awarded,
         "user_da": user_da,
         "user_cap": USER_CAP_DA,

@@ -220,18 +220,10 @@ button:focus-visible,
 }
 
 .cap-note,
-.hint,
-.banner {
+.hint {
   margin: 10px 0 0;
   font-size: 14px;
   line-height: 1.45;
-}
-
-.banner {
-  background: rgba(240, 194, 122, 0.12);
-  color: var(--flag);
-  border-radius: 12px;
-  padding: 10px 12px;
 }
 
 .round-row { font-size: 15px; }
